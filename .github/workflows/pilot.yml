@@ -40,7 +40,8 @@ jobs:
           Copy-Item NexCRM-Guide.pdf delivery/
           $zip = 'NexCRM-1.3.zip'
           $hash = (Get-FileHash "delivery/$zip" -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash  $zip" | Set-Content -Encoding ascii delivery/SHA256SUMS.txt
+          # A carriage return becomes part of the filename for some Unix checksum readers.
+          [IO.File]::WriteAllText((Join-Path $PWD 'delivery/SHA256SUMS.txt'), "$hash  $zip`n", [Text.Encoding]::ASCII)
           Expand-Archive -LiteralPath "delivery/$zip" -DestinationPath "$env:RUNNER_TEMP/pilot test"
           $test = Start-Process -FilePath "$env:RUNNER_TEMP/pilot test/NexCRM-1.3/Nex CRM.exe" -WindowStyle Hidden -ArgumentList '--self-test' -Wait -PassThru
           if ($test.ExitCode -ne 0) { throw "Windows launcher test failed ($($test.ExitCode))" }
