@@ -20,10 +20,14 @@ Use Node.js 24.14 or newer and npm. From the repository root run the following c
 ```sh
 npm ci
 npm run verify
-npm start
+node launch.mjs
 ```
 
-After setup, open http://127.0.0.1:4313 on the host. Keep the first-run administrator link private. Version 1.3 uses a separate data directory. Read the recovery section before migrating data.
+Open the one-time administrator address printed by the launcher. Keep it private. After setup, open http://127.0.0.1:4313 on the host. Version 1.3 uses a separate data directory. Read the recovery section before migrating data.
+
+## Verify a release
+
+Under **Actions**, select **Verify and release NexCRM 1.3**. A manual run builds the app from the lockfile, runs the Windows launcher test, then opens the same extracted ZIP on macOS and Linux. Both runners start a fresh workspace, check the setup page and run the test suite. Keep the publish box off for a rehearsal. Only the original repository on main can publish this pilot with that option enabled. Check the ZIP against the attached SHA256SUMS.txt before distributing it.
 
 ## Publish the public website
 

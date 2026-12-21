@@ -1,0 +1,128 @@
+name: Verify and release NexCRM 1.3
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish v1.3.0 as a pilot after all three platforms pass
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.x'
+          check-latest: true
+      - run: npm ci --no-audit --no-fund
+      - run: npm run verify
+      - name: Bundle the official x64 runtime and license
+        shell: pwsh
+        run: |
+          $runtime = New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/runtime"
+          $node = (Get-Command node.exe).Source
+          $version = node --version
+          if ($version -notmatch '^v24\.\d+\.\d+$' -or (node -p process.arch) -ne 'x64') { throw 'Unexpected Node version or architecture' }
+          if ((Get-AuthenticodeSignature $node).Status -ne 'Valid') { throw 'Node signature verification failed' }
+          Copy-Item -LiteralPath $node -Destination "$runtime/node.exe"
+          Invoke-WebRequest "https://raw.githubusercontent.com/nodejs/node/$version/LICENSE" -OutFile "$runtime/NODE-LICENSE.txt"
+          python windows/package.py delivery $runtime.FullName
+          if ($LASTEXITCODE -ne 0) { throw 'Packaging failed' }
+          Copy-Item NexCRM-Guide.pdf delivery/
+          $zip = 'NexCRM-1.3.zip'
+          $hash = (Get-FileHash "delivery/$zip" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $zip" | Set-Content -Encoding ascii delivery/SHA256SUMS.txt
+          Expand-Archive -LiteralPath "delivery/$zip" -DestinationPath "$env:RUNNER_TEMP/pilot test"
+          $test = Start-Process -FilePath "$env:RUNNER_TEMP/pilot test/NexCRM-1.3/Nex CRM.exe" -WindowStyle Hidden -ArgumentList '--self-test' -Wait -PassThru
+          if ($test.ExitCode -ne 0) { throw "Windows launcher test failed ($($test.ExitCode))" }
+      - uses: actions/upload-artifact@v6
+        with:
+          name: pilot
+          if-no-files-found: error
+          retention-days: 3
+          path: |
+            delivery/NexCRM-1.3.zip
+            delivery/NexCRM-Guide.pdf
+            delivery/SHA256SUMS.txt
+
+  verify-unix:
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.x'
+      - uses: actions/download-artifact@v7
+        with:
+          name: pilot
+      - name: Run the actual launcher and check the first-run page
+        shell: bash
+        run: |
+          set -eu
+          shasum -a 256 -c SHA256SUMS.txt
+          unzip -q NexCRM-1.3.zip -d "pilot test"
+          cd "pilot test/NexCRM-1.3"
+          if [[ "$RUNNER_OS" == macOS ]]; then launcher=Start-Mac.command; else launcher=start-linux.sh; fi
+          export HOME="$RUNNER_TEMP/isolated-home"
+          mkdir -p "$HOME"
+          sh "$launcher" > "$RUNNER_TEMP/first-run.txt" &
+          app_pid=$!
+          trap 'kill "$app_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 6 --retry-connrefused --retry-delay 1 http://127.0.0.1:4313/api/state > "$RUNNER_TEMP/state.json"
+          node -e "if (!require(process.env.RUNNER_TEMP + '/state.json').setup) process.exit(1)"
+          curl -fsS http://127.0.0.1:4313/ | grep -q '/assets/'
+          grep -q '#setup=' "$RUNNER_TEMP/first-run.txt"
+          kill "$app_pid"
+          wait "$app_pid"
+          trap - EXIT
+      - name: Test and rebuild from the source included in the ZIP
+        working-directory: pilot test/NexCRM-1.3/app
+        run: |
+          npm ci --no-audit --no-fund
+          npm run verify
+
+  release:
+    needs: [package, verify-unix]
+    if: inputs.publish && github.ref == 'refs/heads/main' && github.repository == 'Anshu2803/nexcrm-community'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: pilot
+      - name: Publish the tested package as a pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sha256sum -c SHA256SUMS.txt
+          if gh api "repos/$GH_REPO/git/ref/tags/v1.3.0" --silent 2>/dev/null; then
+            echo "The tag already exists. No existing release will be overwritten."
+            exit 1
+          fi
+          gh release create v1.3.0 --target "$GITHUB_SHA" --prerelease \
+            --title 'NexCRM Community 1.3 · Pilot' \
+            --notes 'Download **NexCRM-1.3.zip** below and extract the entire folder. The automatic source archives are for developers.
+
+          - **Windows x64** — Open **Nex CRM.exe**. The launcher is unsigned. Node.js is bundled.
+          - **macOS and Linux** — Install Node.js 24.14 or newer. In the extracted folder run `sh Start-Mac.command` or `sh start-linux.sh`.
+          - **Explore first** — Open **demo.html** with sample records. Changes reset when you refresh.
+
+          For a team, choose one private host. Each employee joins the same address and enables offline work. Test a backup and restore before adding real customer data. See the attached guide for setup and pilot limitations.' \
+            NexCRM-1.3.zip NexCRM-Guide.pdf SHA256SUMS.txt

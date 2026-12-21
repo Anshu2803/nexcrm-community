@@ -1,6 +1,6 @@
 # Windows build
 
-Build from the Community source directory on Windows x64 with .NET Framework 4.x, PowerShell, and the official Node.js 24 distribution. The distributed release uses Node v24.14.0 x64. Keep the upstream [Node.js license and component notices](https://github.com/nodejs/node/blob/v24.14.0/LICENSE) alongside the runtime. Verify the executable's OpenJS Foundation signature before distribution.
+Build from the Community source directory on Windows x64 with .NET Framework 4.x, PowerShell, and the official Node.js 24 distribution. Use Node 24.14 or newer in the 24.x line. Keep the matching upstream Node.js license and component notices alongside the runtime. Verify the executable's OpenJS Foundation signature before distribution.
 
 ```powershell
 $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
