@@ -1,0 +1,14 @@
+*
+!Dockerfile
+!package.json
+!package-lock.json
+!*.jsx
+!*.mjs
+!*.css
+!index.html
+!ui/
+!ui/**
+!lib/
+!lib/**
+!public/
+!public/**

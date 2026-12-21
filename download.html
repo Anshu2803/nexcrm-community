@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NexCRM Community · Open-source CRM for small teams</title>
+<meta name="description" content="Organize leads, sales and follow-ups in one app. Run NexCRM on your own computer, work offline and sync with your team.">
+<link rel="icon" href="icon.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7faf9;color:#112f3d;font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+main,nav,footer{max-width:1220px;width:90%;margin:auto}nav,footer,.row,.brand,.actions,.header{display:flex;align-items:center;justify-content:space-between;gap:20px}
+nav{padding:23px 0;border-bottom:1px solid #dce6e5}a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}a:focus-visible,button:focus-visible{outline:3px solid #4384da;outline-offset:4px}
+.brand{font-size:22px;font-weight:760;letter-spacing:-1px;gap:10px}.brand img{border-radius:10px}.links{display:flex;gap:25px;font-weight:600;font-size:14px}
+.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%;padding:80px 0}
+.kicker{color:#0a7267;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(42px,5.35vw,78px);letter-spacing:-.064em;line-height:1.04;margin:20px 0 25px}h1 span{color:#097769}
+p{color:#4b6572}.hero p{font-size:18px;max-width:500px}
+.actions{justify-content:flex-start;gap:12px;margin:30px 0 14px;flex-wrap:wrap}.btn{display:inline-flex;padding:13px 19px;align-items:center;justify-content:center;background:#15334a;color:white;border-radius:10px;font-weight:650;font-size:15px;gap:12px;border:1px solid #15334a;transition:transform .2s,box-shadow .2s}
+.light{background:#fff;color:#173749;border-color:#d0dfdf}.btn:hover{transform:translateY(-2px);box-shadow:0 6px 15px #17374f1c;text-decoration:none}
+small{color:#58717a;font-size:13px}.sample{padding:28px;border-radius:24px;background:linear-gradient(135deg,#092433,#21475b);box-shadow:0 20px 50px #14394c21;color:#fff}
+.header{font-size:14px;font-weight:650}.badge{background:#265767;color:#a5f2dd;border-radius:7px;font-size:11px;padding:5px 10px}
+.chart{display:flex;align-items:flex-end;gap:6%;height:162px;margin:22px 0 35px;padding:0 3% 0;background:repeating-linear-gradient(0deg,#ffffff18 0 1px,transparent 1px 40px)}
+.chart i{position:relative;flex:1;display:block;border-radius:6px 6px 0 0;background:linear-gradient(#75e2c7,#20b398);height:var(--value);transform-origin:bottom;animation:grow .62s ease-out}
+.chart i:after{content:attr(data-month);position:absolute;bottom:-23px;left:50%;transform:translateX(-50%);color:#bbd1dd;font:12px "Segoe UI",sans-serif}
+@keyframes grow{from{transform:scaleY(0)}}.row{background:white;color:#173749;padding:13px 16px;gap:8px;border-radius:11px;font-size:14px;margin:8px 0}.row b{font-size:13px;color:#116b60;background:#dbf4ed;padding:4px 9px;border-radius:6px}
+.sample .try{color:#acf3dd;font-weight:600;display:inline-block;margin-top:14px;font-size:14px}
+.setup{background:white;border:1px solid #dae6e4;border-radius:20px;padding:clamp(19px,4vw,46px);margin-bottom:46px}h2{font-size:clamp(24px,3vw,36px);letter-spacing:-.04em;line-height:1.2}.choices{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}
+button{background:#f0f4f5;color:#345367;border:none;border-radius:8px;padding:10px 16px;font:600 14px "Segoe UI",system-ui;cursor:pointer}button[aria-pressed=true]{background:#d6f6e9;color:#006353}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}h3{font-size:17px;margin:10px 0 7px}.steps p{font-size:15px}.steps article{border-top:1px solid #dae6e4;padding-top:12px}.steps a,.setup>a{font-weight:600;color:#006c60;text-decoration:underline}code{overflow-wrap:anywhere;font-size:14px}footer{border-top:1px solid #dae6e4;padding:24px 0 40px;font-size:13px;color:#516978}
+@media(max-width:840px){.hero{grid-template-columns:1fr;gap:34px;padding:44px 0}.sample{padding:20px}.steps{grid-template-columns:1fr;gap:14px}.links{gap:12px;font-size:13px}.brand{font-size:19px}.brand img{width:30px;height:30px}}
+@media(max-width:440px){.btn{flex:1;font-size:14px;white-space:nowrap;padding:12px 8px}.links a:first-child{display:none}.sample .row{font-size:13px;padding:10px}.row b{font-size:11px}.choices button{padding:9px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav><a href="/" class="brand"><img width="36" height="36" src="icon.png" alt="">NexCRM</a>
+<div class="links"><a href="#setup">Install</a><a href="NexCRM-Guide.pdf">User guide</a><a href="https://github.com/Anshu2803/nexcrm-community">GitHub ↗</a></div></nav>
+<main>
+<section class="hero">
+<div><div class="kicker">Community 1.3 · Open-source pilot</div>
+<h1>Your sales pipeline.<br><span>On your own computer.</span></h1>
+<p>Follow leads, move deals forward and plan the next call. Keep working offline and sync with your team when you reconnect.</p>
+<div class="actions"><a class="btn" href="https://github.com/Anshu2803/nexcrm-community/releases">Download app ↓</a><a class="btn light" href="demo.html">Try the demo →</a></div>
+<small>Windows x64 · macOS · Linux</small></div>
+<div class="sample"><div class="header">Revenue outlook <span class="badge">Sample workspace</span></div>
+<div class="chart" aria-hidden="true"><i style="--value:32%" data-month="Jan"></i><i style="--value:55%" data-month="Feb"></i><i style="--value:44%" data-month="Mar"></i><i style="--value:72%" data-month="Apr"></i><i style="--value:64%" data-month="May"></i><i style="--value:94%" data-month="Jun"></i></div>
+<div class="row">Enterprise rollout <b>Proposal</b></div><div class="row">Annual distribution <b>Negotiation</b></div>
+<a class="try" href="demo.html#/deals">Explore the deal board →</a></div></section>
+<section class="setup" id="setup"><h2>How will you use NexCRM?</h2>
+<div class="choices" aria-label="Installation options"><button type="button" aria-pressed="true">Windows</button><button type="button" aria-pressed="false">Mac or Linux</button><button type="button" aria-pressed="false">Join a team</button></div>
+<div class="steps" aria-live="polite">
+<article><div class="kicker">01</div><h3>Extract the full ZIP</h3><p>Get the <a href="https://github.com/Anshu2803/nexcrm-community/releases">Windows x64 release</a>. Keep the app and runtime folders beside the launcher.</p></article>
+<article><div class="kicker">02</div><h3>Open Nex CRM.exe</h3><p>The Windows runtime is included. The pilot launcher is unsigned. Use an approved copy and follow your company’s security policy.</p></article>
+<article><div class="kicker">03</div><h3>Create your workspace</h3><p>Choose a company name, currency and administrator password. Follow the <a href="NexCRM-Guide.pdf">user guide</a> to add your first customer.</p></article>
+</div>
+<div class="steps" hidden>
+<article><div class="kicker">01</div><h3>Get the local package</h3><p>Install <a href="https://nodejs.org/">Node.js 24.14 or later</a> and extract the <a href="https://github.com/Anshu2803/nexcrm-community/releases">release archive</a>.</p></article>
+<article><div class="kicker">02</div><h3>Start the local server</h3><p>In Terminal, open the extracted folder. Run <code>sh Start-Mac.command</code> on macOS or <code>sh start-linux.sh</code> on Linux.</p></article>
+<article><div class="kicker">03</div><h3>Install from Chrome</h3><p>Open the private setup address printed in Terminal. Create your account and choose Install app. Keep Terminal open while serving the CRM.</p></article>
+</div>
+<div class="steps" hidden>
+<article><div class="kicker">01</div><h3>Use your invitation</h3><p>Open the link your administrator sent in Chrome. Each employee joins the same private company address.</p></article>
+<article><div class="kicker">02</div><h3>Install the app</h3><p>Create a password. Select Install app in the sidebar or use the browser menu. Only the host computer needs server software.</p></article>
+<article><div class="kicker">03</div><h3>Enable offline work</h3><p>Open Sync &amp; backup and save an encrypted copy. Reconnect within 72 hours and wait until no edits are pending.</p></article>
+</div></section>
+</main>
+<footer><span>MIT license · Community edition</span><span>Demo data resets on refresh.</span></footer>
+<style>.steps[hidden]{display:none}</style>
+<script>
+const options=document.querySelectorAll('.choices button')
+const panels=document.querySelectorAll('.steps')
+options.forEach((button,i)=>button.addEventListener('click',()=>{
+  options.forEach((opt,j)=>opt.setAttribute('aria-pressed',String(i===j)))
+  panels.forEach((panel,j)=>panel.hidden=i!==j)
+}))
+</script>
+</body></html>

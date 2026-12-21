@@ -1,0 +1,33 @@
+Nex CRM Community 1.3   |   Pilot for small teams
+
+1   TRY THE DESIGN FIRST
+    Extract the whole ZIP. Open demo.html in Chrome.
+    On Home choose Take a guided tour. Use fictional data only.
+    Reload to reset the sample records. The demo never connects to your CRM.
+
+2   USING THE APP ON YOUR OWN
+    Windows x64   Open Nex CRM.exe. The Node runtime is included.
+    macOS         Install Node.js 24.14+ and run sh Start-Mac.command in Terminal.
+    Linux         Install Node.js 24.14+ and run sh start-linux.sh in Terminal.
+    Mac/Linux hosts open the private setup link printed in Terminal.
+    Keep the host running. Windows users can quit from the notification area.
+    The new default database lives in your home folder under .nex-crm-1.3.
+    This release does not automatically import your old CRM database.
+
+3   JOINING YOUR COMPANY
+    Use the private invitation from your administrator in a regular Chrome window.
+    Create your own password. Choose Install app. Go to Sync & backup and enable
+    offline access. Use a separate browser profile for each person.
+    Everyone at the company must use the same secure company address.
+    Running the Windows launcher on separate computers makes separate workspaces.
+
+4   SETTING UP A TEAM
+    Read NexCRM-Guide.pdf first. Pick one computer for the company's main copy.
+    A shared network setup needs a trusted HTTPS address and an administrator.
+    Windows hosts use Start-team.cmd. On macOS or Linux use the local command
+    from step 2 with a space and the word team at the end. The setup tool will
+    ask for the company address and connection method. Keep the console open.
+    Before using real records, test with two people, including a backup restore.
+
+The Windows launcher is unsigned. Only run an approved copy. Never bypass your
+organization's device protections. See app/README.md for administrator details.
