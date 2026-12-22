@@ -10,6 +10,7 @@ import Root from '../App.jsx'
 import assert from 'node:assert/strict'
 const checks={'/':'AI briefing','/accounts':'Customer directory','/accounts?id=c0':'Timeline','/contacts':'New contact','/leads':'Qualify','/deals':'Negotiation','/forecast':'Win rate','/forecast?id=d0':'Next steps','/tasks':'Review distribution proposal','/cases':'Delivery address correction','/cases?id=s0':'Conversation','/assistant':'Purchase interest','/team':'Team directory','/settings':'Workflow rules'}
 Object.assign(checks,{
+  '/agent':'Web lead finder',
   '/sync':'Offline editing','/documents':'Attach a document','/queue':'Overdue invoice','/meetings':'Partner rollout review','/meetings?id=mt1':'Check in',
   '/campaigns':'Partner workshop','/products':'Annual support','/vendors':'Eastway Services',
   '/solutions':'Correct a shipping address','/solutions?id=kb1':'Confirm the new address',

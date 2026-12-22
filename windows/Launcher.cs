@@ -9,7 +9,7 @@ using System.Reflection;
 
 [assembly: AssemblyTitle("Nex CRM")]
 [assembly: AssemblyProduct("Nex CRM Community")]
-[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyVersion("1.4.1.0")]
 
 internal sealed class Launcher : ApplicationContext
 {

@@ -3,13 +3,13 @@ from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 from shutil import copyfile
 from subprocess import run
-import sys, os
+import sys, os, json
 src=Path(__file__).resolve().parents[1]
 dest=Path(sys.argv[1]).resolve()
 runtime=Path(sys.argv[2]).resolve()
 guide=src/'NexCRM-Guide.pdf'
 assert guide.is_file()
-bundle='NexCRM-1.3'
+bundle='NexCRM-'+json.loads((src/'package.json').read_text(encoding='utf-8'))['version']
 root=dest/bundle
 root.mkdir(parents=True,exist_ok=True)
 def copy(file,name):
@@ -22,6 +22,17 @@ def copy(file,name):
     return to
 expected=[]
 def add(file,name):expected.append(copy(file,name))
+add(src/'build-mcp.mjs','app/build-mcp.mjs')
+add(src/'tree.js','app/tree.js')
+add(src/'preview-site.mjs','app/preview-site.mjs')
+add(src/'security-review.mjs','app/security-review.mjs')
+add(src/'THREAT_MODEL.md','app/THREAT_MODEL.md')
+add(src/'SECURITY-REVIEW.md','app/SECURITY-REVIEW.md')
+add(src/'AGENT-GUIDE.md','app/AGENT-GUIDE.md')
+add(src/'AGENT-GUIDE.md','AGENT-GUIDE.md')
+add(src/'dist/mcp-sdk.mjs','app/dist/mcp-sdk.mjs')
+add(src/'dist/MCP-NOTICES.txt','app/dist/MCP-NOTICES.txt')
+for file in (src/'agent').glob('*.mjs'):add(file,'app/agent/'+file.name)
 for folder,ext in [('lib',('.js',)),('ui',('.css','.jsx')),('tests',('.mjs',)),('windows',('.cs','.md','.cmd','.ico','.mjs','.py','.txt')),('dist',('.html','.css','.js','.png','.webmanifest')),('public',('.html','.js','.png','.webmanifest'))]:
     for file in (src/folder).rglob('*'):
         if file.suffix in ext and file.is_file():add(file,Path('app')/file.relative_to(src))
@@ -50,3 +61,12 @@ with ZipFile(archive) as z:
     assert not any(x in n.lower() for n in z.namelist() for x in ('.sqlite','.env','.pem','.key','.dpapi','.nexbackup','.git/','node_modules'))
     assert b'\r' not in z.read(bundle+'/Start-Mac.command')
     print('ZIP verified',archive,archive.stat().st_size,'bytes in',len(z.namelist()),'files')
+
+# The offline showcase lives beside its exact ZIP. Public deployments keep the
+# GitHub release link, so a local-only pilot cannot produce a broken public URL.
+for f in ('demo.html','NexCRM-Guide.pdf','tree.js'):
+    copyfile(src/f,dest/f)
+copyfile(src/'public/app-192.png',dest/'icon.png')
+page=(src/'download.html').read_text(encoding='utf-8')
+page=page.replace('href="https://github.com/Anshu2803/nexcrm-community/releases"',f'download href="{archive.name}"')
+(dest/'index.html').write_text(page,encoding='utf-8')

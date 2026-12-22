@@ -4,6 +4,7 @@ import {copyFileSync, mkdirSync, readdirSync} from 'node:fs'
 const out = 'site-dist'
 const pages = {
   'index.html': 'download.html',
+  'tree.js': 'tree.js',
   'demo.html': 'demo.html',
   'NexCRM-Guide.pdf': 'NexCRM-Guide.pdf',
   'icon.png': 'public/app-192.png'
@@ -13,4 +14,4 @@ for (const [output,source] of Object.entries(pages)) copyFileSync(source,out+'/'
 if (readdirSync(out).some(name=>!Object.hasOwn(pages,name))) {
   throw Error('Unexpected files in the public output. Rebuild in a clean directory.')
 }
-console.log('Built public site with four static files.')
+console.log('Built public site with '+Object.keys(pages).length+' static files.')

@@ -1,10 +1,11 @@
 import Tour from './ui/Tour'
+import Agent from './ui/Agent'
 import {migrateAccounts} from './lib/accounts'
 import {TeamMessages,Approvals,Reminders} from './ui/Collaboration'
 import {createSync} from './lib/offline'
 import Sync,{Unlock,SyncBadge} from './ui/Sync'
 import {useNavigation} from './ui/Navigation'
-import {Cloud,Files} from 'lucide-react'
+import {Bot,Cloud,Files} from 'lucide-react'
 import Documents from './ui/Documents'
 import {useSyncExternalStore,useEffect,useRef,useState,useMemo,createElement} from 'react'
 import {Link,useLocation,useNavigate} from 'react-router-dom'
@@ -33,6 +34,7 @@ import './ui/design.css'
 const demo=import.meta.env.MODE==='showcase'
 const firstLink=new URLSearchParams(demo?'':window.location.hash.slice(1))
 const routes={
+  agent:['CRM agent',Bot,Agent],
   sync:['Sync & backup',Cloud,Sync],documents:['Documents',Files,Documents],home:['Home',House,Home],assistant:['AI insights',Sparkles,Assistant],
   leads:['Leads',ContactRound,Board],contacts:['Contacts',Users,Directory],accounts:['Accounts',Building2,Accounts],
   deals:['Deals',BriefcaseBusiness,Board],forecast:['Forecasts',ChartNoAxesCombined,Pipeline],
@@ -45,13 +47,13 @@ const routes={
 }
 const restricted=['settings','vendors','purchases']
 const adminCreates=['products','vendors','purchases','campaigns']
-const nav=[['Workspace',['home','queue','assistant','reports','documents','sync']],['Sales',['leads','contacts','accounts','deals','forecast','campaigns']],
+const nav=[['Workspace',['home','queue','agent','assistant','reports','documents','sync']],['Sales',['leads','contacts','accounts','deals','forecast','campaigns']],
   ['Activities',['tasks','meetings']],['Commerce',['products','quotes','orders','invoices','vendors','purchases']],
   ['Support',['cases','solutions']],['Company',['team','settings']]]
 const url=(page,id)=>'/'+page+(id?'?id='+encodeURIComponent(id):'')
 async function api(path,body,signal){
   if(demo)throw Error('The showcase only uses fictional records.')
-  const deadline=AbortSignal.timeout(['upload','download','backup'].includes(path)?45000:8000)
+  const deadline=AbortSignal.timeout(path==='agent/chat'?95000:path.startsWith('agent/')?75000:['upload','download','backup'].includes(path)?45000:8000)
   const r=await fetch('/api/'+path,{method:body?'POST':'GET',signal:signal?AbortSignal.any([signal,deadline]):deadline,cache:'no-store',
     headers:{'Content-Type':'application/json','X-Nex-Request':'1'},body:body?JSON.stringify(body):undefined})
     .catch(()=>{throw Object.assign(Error('Company server unavailable.'),{network:true})})
@@ -149,6 +151,12 @@ export default function Root(){
 function Workspace({data,set,refresh,problem,sync}){
   const {pathname,search}=useLocation(),navigate=useNavigate()
   const [side,setSide]=useState(()=>typeof window==='undefined'||window.innerWidth>=960)
+  useEffect(()=>{
+    const desktop=window.matchMedia('(min-width: 960px)')
+    const resize=()=>setSide(desktop.matches)
+    desktop.addEventListener('change',resize)
+    return ()=>desktop.removeEventListener('change',resize)
+  },[])
   const [dialog,open]=useState(null),[saving,busy]=useState(false),[error,warn]=useState('')
   const [query,searchFor]=useState(''),[create,setCreate]=useState(false),[now,tick]=useState(Date.now)
   const [brief,setBrief]=useState(null),[attempt,retry]=useState(0)

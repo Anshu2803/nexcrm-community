@@ -8,6 +8,10 @@ services:
       NEX_ORIGIN: ${NEX_ORIGIN:?Set the exact HTTPS origin before starting Compose}
       NEX_RECORD_KEY: ${NEX_RECORD_KEY:?Provide a private base64 32-byte key}
       NEX_OLLAMA: http://ollama:11434
+      NEX_GOOGLE_CLIENT_ID:
+      NEX_GOOGLE_CLIENT_SECRET:
+      NEX_MCP_SERVERS:
+      NEX_LLM_BASE_URL:
     volumes:
       - company:/data
   ollama:

@@ -29,6 +29,10 @@ export function storage(dir=directory){
     CREATE TABLE IF NOT EXISTS sessions(
       digest TEXT PRIMARY KEY, user TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE, expires INTEGER NOT NULL);
     CREATE INDEX IF NOT EXISTS by_user ON sessions(user);
+    CREATE TABLE IF NOT EXISTS agent_settings(user TEXT NOT NULL REFERENCES members(id), name TEXT NOT NULL, body TEXT NOT NULL, PRIMARY KEY(user,name));
+    CREATE TRIGGER IF NOT EXISTS agent_reset AFTER UPDATE OF password,active ON members
+      WHEN OLD.password IS NOT NEW.password OR NEW.active=0
+      BEGIN DELETE FROM agent_settings WHERE user=NEW.id; END;
     CREATE TABLE IF NOT EXISTS presence(digest TEXT PRIMARY KEY REFERENCES sessions(digest) ON DELETE CASCADE, seen INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS records(id TEXT PRIMARY KEY, kind TEXT NOT NULL, body TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY, actor TEXT, action TEXT, at TEXT NOT NULL);

@@ -24,7 +24,15 @@ test('web installation supplies the manifest, icon files, service worker and no-
     assert.equal(r.headers.get('cache-control'),'no-store')
     return r
   }
-  const page=await (await read('/')).text()
+  const response=await read('/')
+  assert.equal(response.headers.get('referrer-policy'),'no-referrer')
+  assert.equal(response.headers.get('x-content-type-options'),'nosniff')
+  assert.match(response.headers.get('content-security-policy'),/frame-ancestors 'none'/)
+  const page=await response.text()
+  assert.equal(await (await read('/mcp-sdk.mjs')).text(),page)
+  const denied=await fetch(origin+'/api/agent/settings',{method:'POST',headers:{'Content-Type':'application/json',Origin:'https://example.invalid','X-Nex-Request':'1'},body:'{}'})
+  assert.equal(denied.status,403)
+  assert.equal(denied.headers.get('cache-control'),'no-store')
   assert.match(page,/rel="manifest" href="\/manifest.webmanifest"/)
   const res=await read('/manifest.webmanifest')
   assert.equal(res.headers.get('content-type'),'application/manifest+json')
@@ -66,6 +74,8 @@ test('worker caches the app shell and never intercepts CRM data',async()=>{
     return response
   }
   assert.equal(fetchRoute('/api/state'),undefined)
+  assert.equal(fetchRoute('/api/agent/prepare','POST'),undefined)
+  assert.equal(fetchRoute('/api/agent/settings','POST'),undefined)
   assert.equal(fetchRoute('/api/record','POST'),undefined)
   assert.equal(fetchRoute('/api/login','POST'),undefined)
   assert.equal(fetchRoute('/assets/private-data','GET','cors'),undefined)

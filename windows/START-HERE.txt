@@ -1,4 +1,10 @@
-Nex CRM Community 1.3   |   Pilot for small teams
+Nex CRM Community 1.4.1   |   Pilot for small teams
+
+    Upgrading from 1.3.x? Keep any unresolved changes on the device. Back up
+    the host, stop it and extract this ZIP in a new folder. Use the same host
+    account and company address. Reopen the app online before reviewing edits.
+    Discarding one edit now pauses later edits to that record for review.
+    Older edits may include a whole form. Check every field before applying.
 
 1   TRY THE DESIGN FIRST
     Extract the whole ZIP. Open demo.html in Chrome.
@@ -11,7 +17,7 @@ Nex CRM Community 1.3   |   Pilot for small teams
     Linux         Install Node.js 24.14+ and run sh start-linux.sh in Terminal.
     Mac/Linux hosts open the private setup link printed in Terminal.
     Keep the host running. Windows users can quit from the notification area.
-    The new default database lives in your home folder under .nex-crm-1.3.
+    The default database stays in your home folder under .nex-crm-1.3.
     This release does not automatically import your old CRM database.
 
 3   JOINING YOUR COMPANY
@@ -28,6 +34,15 @@ Nex CRM Community 1.3   |   Pilot for small teams
     from step 2 with a space and the word team at the end. The setup tool will
     ask for the company address and connection method. Keep the console open.
     Before using real records, test with two people, including a backup restore.
+
+5   ASK THE CRM AGENT
+    Use Leads > Find web leads to research companies and summarize results
+    in chat. Review the sources and choose Add lead to prepare a draft.
+    Web search and model fees may apply, including on free model plans.
+    Choose CRM agent and try a pipeline or priority question. Built-in reports
+    need no model key. For OpenRouter, OpenAI, Ollama, LiteLLM, Gmail, Drive,
+    Calendar and other MCP searches, see AGENT-GUIDE.md. Your administrator
+    must enable external connections before you can use them.
 
 The Windows launcher is unsigned. Only run an approved copy. Never bypass your
 organization's device protections. See app/README.md for administrator details.

@@ -26,7 +26,7 @@ export function Edit({m,dialog,close}){
       b.status=['won','lost'].includes(step)?step:'open'
     }
     const id=await m.save(type,b,r.id)
-    if(id&&!r.id&&type!==m.section)m.go(type)
+    if(id&&!r.id&&type!==m.section&&!dialog.stay)m.go(type)
   }
   const closed=['won','lost'].includes(step)
   return <dialog className="nx-dialog" ref={ref} onCancel={e=>{e.preventDefault();close()}} aria-labelledby="edit-title">
@@ -68,6 +68,7 @@ export function Edit({m,dialog,close}){
 }
 function toolbar(m,type,q,setQ,extra){
   return <div className="nx-actions"><input type="search" className="nx-field nx-grow" aria-label="Filter records" placeholder="Filter by name, company or owner" value={q} onChange={e=>setQ(e.target.value)}/>
+    {type==='leads'&&<Link className="nx-btn" to="/agent">Find web leads<ArrowRight size={15}/></Link>}
     {extra}<button className="nx-btn primary" onClick={()=>m.open({type:type==='tasks'?'task':type})}><Plus size={16}/>New {singular[type]}</button></div>
 }
 export function Board({m}){

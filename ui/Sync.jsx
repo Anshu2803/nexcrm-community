@@ -63,6 +63,7 @@ export default function Sync({m}){
     })
   }
   const c=s.conflict
+  const record=c&&(c.current?.title||c.current?.name||c.change.body.title||c.change.body.name)
   const credentials=min=><div className="form-grid">{['pass','confirm'].map(k=><label key={k}>{k==='pass'?'Passphrase · '+min+'+ characters':'Confirm passphrase'}
     <input className="nx-field" type="password" name={k} autoComplete="new-password" required minLength={min} maxLength={256}/></label>)}</div>
   return <div className="nx-stack">
@@ -75,12 +76,13 @@ export default function Sync({m}){
       {s.storageError&&<p role="alert">Device storage is unavailable. Offline access is disabled.</p>}
     </section>
     {error&&<p role="alert">{error}</p>}
-    {c&&<section className="nx-panel nx-pad nx-stack"><h2>Review {c.change.table}</h2><p>{c.reason}</p>
+    {c&&<section className="nx-panel nx-pad nx-stack"><h2>Review {record||c.change.table.replaceAll('_',' ')}</h2><p>{c.reason}</p>
+      {c.current&&<small>Applying this edit replaces the server values shown below. Older offline edits can include the whole form. To keep the server values, discard this change and edit the record again after syncing.</small>}
       <div className="nx-scroll"><table><thead><tr><th>Field</th><th>Pending change</th><th>On server</th></tr></thead>
         <tbody>{Object.entries(c.change.body).filter(([k,v])=>v!==c.current?.[k]).map(([k,v])=>
           <tr key={k}><td>{k}</td><td>{String(v??'—')}</td><td>{String(c.current?.[k]??'—')}</td></tr>)}</tbody></table></div>
-      <div className="nx-actions">{(c.current||c.duplicate)&&<button disabled={busy} className="nx-btn primary" onClick={()=>run(()=>client.resolve('retry'))}>{c.duplicate?'Confirm separate enquiry':'Apply my fields to this version'}</button>}
-        <button className="nx-btn" disabled={busy} onClick={()=>{if(confirm('Discard this pending change? Other pending items will be checked separately.'))run(()=>client.resolve('skip'))}}>Discard this change</button></div>
+      <div className="nx-actions">{(c.current||c.duplicate)&&<button disabled={busy} className="nx-btn primary" onClick={()=>run(()=>client.resolve('retry',c))}>{c.duplicate?'Confirm separate enquiry':'Apply my fields to this version'}</button>}
+        <button className="nx-btn" disabled={busy} onClick={()=>{if(confirm('Discard this pending change? Other pending items will be checked separately.'))run(()=>client.resolve('skip',c))}}>Discard this change</button></div>
     </section>}
     {!m.demo&&!s.enrolled&&!s.storageError&&<form onSubmit={submit} className="nx-panel nx-pad nx-stack">
       <h2><LockKeyhole size={18}/>Enable offline work</h2>

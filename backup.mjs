@@ -9,6 +9,9 @@ const db=new DatabaseSync(source,{readOnly:true})
 try {await backup(db,target)} finally {db.close()}
 chmodSync(target,0o600)
 const copy=new DatabaseSync(target)
+if(copy.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='agent_settings'").get()){
+  copy.exec('PRAGMA secure_delete=ON;DELETE FROM agent_settings;VACUUM')
+}
 if(copy.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='devices'").get())copy.exec('DELETE FROM devices;DELETE FROM receipts')
 copy.exec('DELETE FROM presence;DELETE FROM sessions;UPDATE members SET invite=NULL,expires=NULL;PRAGMA wal_checkpoint(TRUNCATE)')
 if(copy.prepare('PRAGMA integrity_check').get().integrity_check!=='ok')throw Error('Backup verification failed.')

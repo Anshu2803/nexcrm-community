@@ -52,8 +52,9 @@ export function Agenda({m}){
     </div>
     <div className="days">{Array.from({length:7},(_,i)=>{
       const d=date(offset+i),n=items.filter(r=>r.when===localDay(d)).length
-      return <button key={i} aria-label={dayLabel(localDay(d))+', '+n+' items'} aria-pressed={selected===i} onClick={()=>choose(i)}>
-        {d.toLocaleDateString('en-GB',{weekday:'short'})}<b>{d.getDate()}</b><i className={n?'has':''}/></button>
+      const weekday=d.toLocaleDateString('en-GB',{weekday:'short'})
+      return <button key={i} aria-label={weekday+' '+dayLabel(localDay(d))+', '+n+(n===1?' item':' items')} aria-pressed={selected===i} onClick={()=>choose(i)}>
+        {weekday} <b>{d.getDate()}</b><i className={n?'has':''}/></button>
     })}</div>
     <div className="nx-between"><small>{dayLabel(day)} · {onDay.length} planned</small>
       <button className="nx-link" onClick={()=>m.open({type:'task',date:day})}>+ Add task</button></div>

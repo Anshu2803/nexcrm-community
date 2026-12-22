@@ -57,7 +57,7 @@ async function main(){
   const {server,setupCode}=createCRM({dir,origin,tls})
   server.listen(port,bind)
   await once(server,'listening')
-  console.log('Nex CRM 1.3 is running. Keep this terminal open. Press Ctrl+C to stop.')
+  console.log('Nex CRM 1.4.1 is running. Keep this terminal open. Press Ctrl+C to stop.')
   console.log('Data folder',resolve(dir))
   console.log(setupCode?'Open this private one-time administrator address in Chrome':'Open in Chrome')
   console.log(origin+'/'+(setupCode?'#setup='+setupCode:''))

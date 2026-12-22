@@ -9,7 +9,8 @@ import {classify} from '../lib/intelligence'
 function Brief({m}){
   const {counts:c,summary}=m.insights
   return <section className="brief nx-panel"><div className="nx-between">
-    <h2><Sparkles size={18}/> AI briefing</h2><Link className="nx-link" to="/assistant">See insights <ChevronRight size={15}/></Link></div>
+    <h2><Sparkles size={18}/> AI briefing</h2><div className="nx-actions"><Link className="nx-link" to="/agent">Ask CRM agent</Link>
+      {m.section!=='assistant'&&<Link className="nx-link" to="/assistant">See insights <ChevronRight size={15}/></Link>}</div></div>
     <h3>{m.brief?.text||summary}</h3>
     <div className="signals">{[[c.atRisk,'deals at risk','forecast'],[c.overdueTasks,'overdue activities','tasks'],[c.lateCases,'late cases','cases'],[c.likelyPurchase,'buying signals','assistant']].map(([v,n,page])=>
       <Link key={n} to={m.url(page)}><b>{v}</b> {n}</Link>)}</div>
@@ -141,7 +142,7 @@ export function Team({m}){
 }
 export function Preferences({m}){
   const [error,warn]=useState('')
-  const rules=[['autoLead','When a lead becomes qualified','Create a call reminder for tomorrow.'],['autoDeal','When a deal opens','Schedule the first follow-up for tomorrow.'],['autoCase','When a case reaches high or critical priority','Create a review task for today. Unassigned work goes to the person who triggered it.'],['ai','Generate local AI briefings','Use Ollama on the company server. The offline classifier works independently.']]
+  const rules=[['autoLead','When a lead becomes qualified','Create a call reminder for tomorrow.'],['autoDeal','When a deal opens','Schedule the first follow-up for tomorrow.'],['autoCase','When a case reaches high or critical priority','Create a review task for today. Unassigned work goes to the person who triggered it.'],['ai','Enable AI models and connectors','Allow local briefings and agent models. External access also needs approval in CRM agent. Built-in analysis stays available.']]
   async function submit(e){
     e.preventDefault();warn('')
     const data=new FormData(e.currentTarget)

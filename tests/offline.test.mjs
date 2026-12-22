@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {randomUUID} from 'node:crypto'
+import {randomBytes,randomUUID} from 'node:crypto'
 import {mkdtempSync,readFileSync,rmSync} from 'node:fs'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
@@ -8,7 +8,7 @@ import {once} from 'node:events'
 import {createServer} from 'node:net'
 import {createCRM} from '../server.mjs'
 import {storage} from '../storage.mjs'
-import {createSync} from '../lib/offline.js'
+import {createSync,prepareChange} from '../lib/offline.js'
 import {dataset,templates,report} from '../lib/reports.js'
 import {customerAccounts} from '../lib/workspace.js'
 import {migrateAccounts} from '../lib/accounts.js'
@@ -24,8 +24,7 @@ const disk=()=>{
     row=structuredClone(next)
   }}
 }
-async function setup(t){
-  const dir=mkdtempSync(join(tmpdir(),'nex-test-offline-'))
+async function startHost(t,dir){
   const socket=createServer().listen(0,'127.0.0.1')
   await once(socket,'listening')
   const port=socket.address().port
@@ -34,7 +33,7 @@ async function setup(t){
   const {server,setupCode}=createCRM({dir,origin})
   server.listen(port,'127.0.0.1')
   await once(server,'listening')
-  t.after(async()=>{await new Promise(r=>server.close(r));rmSync(dir,{force:true,recursive:true})})
+  t.after(async()=>{await new Promise(r=>server.close(r))})
   function client(){
     let cookie=''
     const api=async(path,body)=>{
@@ -48,6 +47,12 @@ async function setup(t){
     }
     return api
   }
+  return {client,setupCode}
+}
+async function setup(t){
+  const dir=mkdtempSync(join(tmpdir(),'nex-test-offline-'))
+  const {client,setupCode}=await startHost(t,dir)
+  t.after(()=>rmSync(dir,{force:true,recursive:true}))
   const boss=client()
   await boss('setup',{company:'Test',name:'Administrator',currency:'INR',email:'admin@example.invalid',password,code:setupCode})
   async function employee(name){
@@ -119,6 +124,25 @@ test('simultaneous edits stop for review, user chooses, revoked seat purges on r
   assert.equal(await device.read(),undefined)
   assert.equal(s.get().data.actor,undefined)
 })
+test('a background refresh cannot apply a decision to a version the employee did not review',async t=>{
+  const {boss,employee}=await setup(t)
+  const rep=await employee('online'),s=createSync(rep,disk())
+  const {id}=await rep('record',{table:'leads',body:lead})
+  await s.refresh();await s.enable(pass,'Sales')
+  await boss('record',{table:'leads',id,version:1,body:{value:450}})
+  await s.write({table:'leads',id,version:1,body:{value:320}})
+  const reviewed=s.get().conflict
+  assert.equal(reviewed.current.value,450)
+  await boss('record',{table:'leads',id,version:2,body:{value:770}})
+  const refresh=s.refresh()
+  await assert.rejects(s.resolve('retry',reviewed),/changed again/)
+  await refresh
+  assert.equal(s.get().conflict.current.value,770)
+  assert.equal(s.get().count,1)
+  assert.equal((await boss('state')).leads[0].value,770)
+  await s.resolve('retry',s.get().conflict)
+  assert.equal((await boss('state')).leads[0].value,320)
+})
 test('discard removes only the conflicting edit and syncs the following independent contact once',async t=>{
   const {boss,employee}=await setup(t)
   const api=await employee('field'),device=disk(),s=createSync(api,device)
@@ -150,6 +174,99 @@ test('discard removes only the conflicting edit and syncs the following independ
   assert.equal(changes.length,1)
   assert.equal(changes[0].actor,server.actor)
   assert.equal(server.auditLog.filter(e=>e.action.startsWith('Created contacts')&&e.actor===api.id).length,1)
+})
+test('discarding an offline edit never silently accepts a later edit based on it, even after restart',async t=>{
+  const {boss,employee}=await setup(t)
+  const rep=await employee('mobile'),device=disk()
+  const {id}=await rep('record',{table:'leads',body:lead})
+  let mobile=createSync(rep,device)
+  const office=createSync(boss,disk())
+  await mobile.refresh();await mobile.enable(pass,'Field laptop')
+  await office.refresh();await office.enable(pass,'Office laptop')
+  rep.down=true
+  await mobile.refresh()
+  await mobile.write({table:'leads',id,version:1,body:{value:100}})
+  const contact=await mobile.write({table:'contacts',body:{name:'Independent contact'}})
+  await mobile.write({table:'leads',id,version:2,body:{value:110}})
+  await office.write({table:'leads',id,version:1,body:{value:720,source:'Referral'}})
+  rep.down=false
+  await mobile.refresh()
+  assert.equal(mobile.get().conflict.change.body.value,100)
+  assert.equal(mobile.get().count,3)
+  await mobile.resolve('skip')
+  // The two version 2s have different histories. Matching version numbers are insufficient.
+  await office.refresh()
+  assert.equal(office.get().data.leads[0].value,720)
+  assert.deepEqual(office.get().data.contacts.map(r=>r.id),[contact])
+  assert.equal(mobile.get().count,1)
+  assert.equal(mobile.get().conflict.change.body.value,110)
+  mobile=createSync(rep,device)
+  await mobile.unlock(pass)
+  assert.equal(mobile.get().conflict.current.value,720)
+  assert.equal(mobile.get().conflict.change.body.value,110)
+  assert.equal(mobile.get().count,1)
+  assert.equal((await boss('state')).leads[0].value,720)
+  rep.loseAck=true
+  await mobile.resolve('retry')
+  assert.equal(mobile.get().count,1)
+  mobile=createSync(rep,device)
+  await mobile.unlock(pass)
+  await office.refresh()
+  assert.equal(mobile.get().count,0)
+  for(const client of [mobile,office]){
+    const data=client.get().data
+    assert.equal(data.leads[0].version,3)
+    assert.equal(data.leads[0].value,110)
+    assert.equal(data.leads[0].source,'Referral')
+    assert.deepEqual(data.contacts.map(r=>r.id),[contact])
+  }
+  assert.equal(office.get().data.auditLog.filter(e=>e.action.startsWith('Updated leads')).length,2)
+})
+test('discarding every dependent edit preserves the office value and drains unrelated work',async t=>{
+  const {boss,employee}=await setup(t)
+  const api=await employee('travel'),s=createSync(api,disk())
+  const {id}=await api('record',{table:'leads',body:lead})
+  await s.refresh();await s.enable(pass,'Laptop')
+  api.down=true
+  await s.refresh()
+  for(const version of [1,2,3])await s.write({table:'leads',id,version,body:{value:100+version}})
+  const contact=await s.write({table:'contacts',body:{name:'Unrelated buyer'}})
+  await boss('record',{table:'leads',id,version:1,body:{value:600}})
+  api.down=false
+  await s.refresh()
+  for(const version of [1,2,3]){
+    assert.equal(s.get().conflict.change.body.value,100+version)
+    assert.equal(s.get().conflict.current.value,600)
+    assert.equal(s.get().count,5-version)
+    await s.resolve('skip')
+  }
+  assert.equal(s.get().count,0)
+  assert.equal(s.get().conflict,undefined)
+  const data=await boss('state')
+  assert.deepEqual(data.leads.map(r=>[r.version,r.value]),[[2,600]])
+  assert.deepEqual(data.contacts.map(r=>r.id),[contact])
+  assert.equal(data.auditLog.filter(e=>e.action.startsWith('Updated leads')).length,1)
+})
+test('queued form edits keep deliberate clears, linked company changes and reminder actions',async t=>{
+  const {boss}=await setup(t)
+  const {id}=await boss('record',{table:'leads',body:{...lead,source:'Conference',notes:'Keep these notes'}})
+  const contact=await boss('record',{table:'contacts',body:{name:'Example buyer',company:'Original'}})
+  const task=await boss('record',{table:'tasks',body:{title:'Call',priority:'medium',status:'todo',
+    due_date:'2027-01-21',reminder_at:'2027-01-21T10:00:00.000Z'}})
+  const state=await boss('state')
+  const edit=(table,id,body)=>prepareChange(state,{table,id,body,version:1}).change.body
+  assert.deepEqual(edit('leads',id,{...lead,notes:'Keep these notes',source:'',contact_id:'',
+    expected_close_date:'',confirm_repeat:false}),{source:''})
+  assert.deepEqual(edit('tasks',task.id,{title:'Call again',due_date:'2027-01-21'}),{title:'Call again'})
+  assert.deepEqual(edit('tasks',task.id,{dismiss:true}),{dismiss:true})
+  const client=createSync(boss,disk())
+  await client.refresh();await client.enable(pass,'Office')
+  await client.write({table:'contacts',id:contact.id,version:1,body:{name:'Example buyer',organization_id:'new',company:'Original'}})
+  const updated=await boss('state')
+  assert.equal(updated.organizations.length,2)
+  assert.notEqual(updated.contacts[0].organization_id,state.contacts[0].organization_id)
+  await client.write({table:'contacts',id:contact.id,version:2,body:{name:'Example buyer',organization_id:'',company:''}})
+  assert.equal((await boss('state')).contacts[0].organization_id,null)
 })
 test('offline lease expires, stale windows cannot overwrite pending records',async t=>{
   const {boss}=await setup(t)
@@ -237,6 +354,49 @@ test('manager scope, versioned files, revocation, portable encrypted restore and
   copy.db.close()
 })
 
+test('a recovered host accepts both accounts, serves both document versions and requires fresh devices',async t=>{
+  const previous=process.env.NEX_RECORD_KEY
+  t.after(()=>{
+    if(previous===undefined)delete process.env.NEX_RECORD_KEY
+    else process.env.NEX_RECORD_KEY=previous
+  })
+  process.env.NEX_RECORD_KEY=randomBytes(32).toString('base64')
+  const {boss,employee}=await setup(t)
+  const rep=await employee('recovery')
+  const device=await rep('enroll',{label:'Before recovery'})
+  const {id}=await rep('record',{table:'leads',body:lead})
+  const versions=[]
+  for(const text of ['First proposal','Second proposal']){
+    const body=Buffer.from(text).toString('base64')
+    const file=await rep('upload',{name:'Proposal.txt',kind:'leads',parent:id,body})
+    versions.push({id:file.id,body})
+  }
+  const {link}=await boss('invite',{name:'Pending',email:'pending@example.invalid'})
+  const {backup}=await boss('backup',{password})
+  const dest=mkdtempSync(join(tmpdir(),'nex-test-restore-'))
+  process.env.NEX_RECORD_KEY=randomBytes(32).toString('base64')
+  assert.equal(restore(backup,password,dest),1)
+  assert.ok(!readFileSync(join(dest,'company.sqlite')).includes(lead.title))
+  const {client,setupCode}=await startHost(t,dest)
+  t.after(()=>rmSync(dest,{force:true,recursive:true}))
+  assert.equal(setupCode,null)
+  const owner=client(),staff=client()
+  assert.equal((await staff('state')).actor,undefined)
+  await assert.rejects(staff('join',{code:link.split('=')[1],password}),/Invitation unavailable/)
+  await owner('login',{email:'admin@example.invalid',password})
+  await staff('login',{email:'recovery@example.invalid',password})
+  assert.equal((await staff('device-check',{secret:device.secret})).valid,false)
+  assert.equal((await owner('state')).devices.length,0)
+  const snapshot=await staff('state')
+  assert.equal(snapshot.actor,rep.id)
+  assert.equal(snapshot.protectedRecords,true)
+  assert.deepEqual(snapshot.leads.map(r=>[r.id,r.value]),[[id,lead.value]])
+  assert.deepEqual(snapshot.docs.map(d=>d.revision),[2,1])
+  for(const file of versions)assert.equal((await staff('download',{id:file.id})).body,file.body)
+  await staff('record',{table:'leads',id,version:1,body:{value:999}})
+  assert.equal((await owner('state')).leads[0].value,999)
+  assert.equal((await boss('state')).leads[0].value,lead.value)
+})
 test('approval requires the named reviewer, is final and messages are participant scoped',async t=>{
   const {boss,employee}=await setup(t)
   const rep=await employee('owner'),review=await employee('review'),other=await employee('unrelated')

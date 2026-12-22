@@ -1,6 +1,6 @@
 {
   "name": "nex-crm-community",
-  "version": "1.3.0",
+  "version": "1.4.1",
   "type": "module",
   "license": "MIT",
   "private": true,
@@ -10,23 +10,31 @@
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test tests/*.test.mjs",
-    "build": "vite build",
+    "test:browser": "node --test tests/browser.mjs",
+    "security:review": "node security-review.mjs && npm run verify && npm audit --audit-level=high",
+    "build": "vite build && node build-mcp.mjs",
     "preview:build": "vite build --mode showcase",
     "demo": "npm run preview:build && node make-demo.mjs",
     "test:views": "vite build --ssr tests/render.mjs --mode showcase --outDir render && node render/render.js",
     "backup": "node backup.mjs",
     "build:site": "npm run demo && node build-site.mjs",
+    "preview:site": "node preview-site.mjs",
     "verify": "npm run build && npm test && npm run test:views && npm run build:site && node verify-site.mjs"
   },
   "dependencies": {
+    "lucide-react": "1.7.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
-    "react-router-dom": "7.13.2",
-    "lucide-react": "1.7.0"
+    "react-router-dom": "7.18.8"
   },
   "devDependencies": {
-    "vite": "8.0.3",
-    "@vitejs/plugin-react": "6.0.1"
+    "@modelcontextprotocol/client": "2.6.0",
+    "@modelcontextprotocol/server": "2.6.0",
+    "@vitejs/plugin-react": "6.0.1",
+    "playwright-core": "1.66.1",
+    "rolldown": "1.5.1",
+    "vite": "8.4.5",
+    "zod": "4.6.7"
   },
   "description": "Local-first CRM for small teams with offline editing, approvals and encrypted backups",
   "repository": "github:Anshu2803/nexcrm-community"

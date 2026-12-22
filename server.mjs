@@ -9,6 +9,7 @@ import { pathToFileURL } from 'node:url'
 import { storage } from './storage.mjs'
 import { string, ensure, defaults, settings } from './lib/business.js'
 import { briefings } from './ollama.mjs'
+import {createAgent} from './agent/host.mjs'
 
 const idleLimit=15*60*1000
 const token=()=>randomBytes(32).toString('base64url')
@@ -34,7 +35,7 @@ async function json(req,limit=32768){
   return value
 }
 const content={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',svg:'image/svg+xml',png:'image/png',webmanifest:'application/manifest+json'}
-export function createCRM({dir,origin,request,tls,ollama=process.env.NEX_OLLAMA}={}){
+export function createCRM({dir,origin,request,tls,ollama=process.env.NEX_OLLAMA,agentConfig=process.env}={}){
   const site=new URL(origin)
   const secure=site.protocol==='https:'
   ensure(site.origin===origin&&(secure||site.protocol==='http:'&&['localhost','127.0.0.1'].includes(site.hostname)),
@@ -42,6 +43,7 @@ export function createCRM({dir,origin,request,tls,ollama=process.env.NEX_OLLAMA}
   const generate=briefings({url:ollama,request})
   const store=storage(dir)
   const {db,tx,company,audit,snapshot,apply}=store
+  const agent=createAgent({store,origin,request,ollama,config:agentConfig})
   const setupCode=company()?null:token()
   const attempts=new Map()
   let pending=0
@@ -88,6 +90,7 @@ export function createCRM({dir,origin,request,tls,ollama=process.env.NEX_OLLAMA}
         return respond(snapshot(user))
       }
       if(!get&&path==='/api/logout'){
+        agent.clear(session)
         db.prepare('DELETE FROM sessions WHERE digest=?').run(session)
         setCookie('',0)
         return respond({ok:true})
@@ -140,6 +143,7 @@ export function createCRM({dir,origin,request,tls,ollama=process.env.NEX_OLLAMA}
       ensure(user,'Sign in to continue.',401)
       if(!get&&path!=='/api/analysis')db.prepare('UPDATE presence SET seen=? WHERE digest=?').run(Date.now(),session)
       if(!get&&path==='/api/active')return respond({ok:true})
+      if(!get&&path.startsWith('/api/agent/'))return respond(await agent.handle(user,session,path.slice(11),b))
       if(!get&&['enroll','revoke','sync','profile','backup','upload','download'].includes(path.slice(5)))return respond(teamRequest(store,user,path,b))
       if(!get&&path==='/api/export'){
         const target=string(b.target,140)
@@ -162,8 +166,10 @@ export function createCRM({dir,origin,request,tls,ollama=process.env.NEX_OLLAMA}
       ensure(user.role==='admin','Administrator access required.',403)
       if(!get&&path==='/api/company'){
         const next=settings(b)
+        const changedAI=next.ai!==company().ai
         ensure(next.currency===company().currency||!db.prepare("SELECT 1 FROM records WHERE kind IN ('deals','leads','products','campaigns','quotes','purchases') LIMIT 1").get(),'Currency is fixed after monetary records are created.',409)
         tx(()=>{db.prepare('UPDATE company SET body=? WHERE id=1').run(JSON.stringify(next));audit(user.id,'Updated company settings')})
+        if(changedAI)agent.invalidate()
         return respond({ok:true})
       }
       if(!get&&path==='/api/invite'){
@@ -198,7 +204,7 @@ export function createCRM({dir,origin,request,tls,ollama=process.env.NEX_OLLAMA}
     }
   }
   const server=tls?createSecureServer({...tls,minVersion:'TLSv1.3'},handler):createServer(handler)
-  server.on('close',()=>db.close())
+  server.on('close',()=>{agent.close();db.close()})
   return {server,setupCode}
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
