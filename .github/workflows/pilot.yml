@@ -7,6 +7,10 @@ on:
         required: true
         type: boolean
         default: false
+      intel_mac:
+        description: Use an Intel Mac if the Apple silicon runners are at capacity
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -63,7 +67,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, ubuntu-latest]
+        os:
+          - ${{ inputs.intel_mac && 'macos-26-intel' || 'macos-latest' }}
+          - ubuntu-latest
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     steps:
