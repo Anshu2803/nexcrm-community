@@ -14,7 +14,6 @@ function offlineShell(){
   }}
 }
 export default defineConfig(({mode})=>({
-  plugins:[react(),offlineShell()],
-  define:{__DEMO__: JSON.stringify(mode==='showcase')},
+  plugins:[react(),mode!=='showcase'&&offlineShell()],
   build:{outDir:mode==='showcase'?'showcase':'dist', sourcemap:false}
 }))

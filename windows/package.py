@@ -36,14 +36,13 @@ for file in (src/'agent').glob('*.mjs'):add(file,'app/agent/'+file.name)
 for folder,ext in [('lib',('.js',)),('ui',('.css','.jsx')),('tests',('.mjs',)),('windows',('.cs','.md','.cmd','.ico','.mjs','.py','.txt')),('dist',('.html','.css','.js','.png','.webmanifest')),('public',('.html','.js','.png','.webmanifest'))]:
     for file in (src/folder).rglob('*'):
         if file.suffix in ext and file.is_file():add(file,Path('app')/file.relative_to(src))
-for f in ('App.jsx','main.jsx','index.html','style.css','start.cmd','server.mjs','storage.mjs','launch.mjs','team.mjs','protection.mjs','recovery.mjs','backup.mjs','make-demo.mjs','ollama.mjs','vite.config.mjs','package.json','package-lock.json','Caddyfile.example','Dockerfile','.dockerignore','compose.yaml','THIRD-PARTY-NOTICES.txt','LICENSE','README.md','ZOHO-WORKFLOWS.md','start-local.sh','build-site.mjs','verify-site.mjs','download.html','vercel.json','NexCRM-Guide.pdf'):
+for f in ('App.jsx','main.jsx','index.html','style.css','start.cmd','server.mjs','storage.mjs','launch.mjs','team.mjs','protection.mjs','recovery.mjs','backup.mjs','ollama.mjs','vite.config.mjs','package.json','package-lock.json','Caddyfile.example','Dockerfile','.dockerignore','compose.yaml','THIRD-PARTY-NOTICES.txt','LICENSE','README.md','start-local.sh','build-site.mjs','verify-site.mjs','download.html','vercel.json','NexCRM-Guide.pdf'):
     add(src/f,'app/'+f)
 for f in ('START-HERE.txt','Restore-backup.cmd','Start-team.cmd'):add(src/'windows'/f,f)
 for f in ('Start-Mac.command','start-linux.sh'):add(src/'start-local.sh',f)
 for f in ('NODE-LICENSE.txt','node.exe'):add(runtime/f,'runtime/'+f)
 add(src/'demo.html','demo.html')
 add(guide,guide.name)
-copyfile(src/'demo.html',dest/'NexCRM-Preview.html')
 exe=root/'Nex CRM.exe'
 compiler=Path(os.environ['WINDIR'])/'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
 run([compiler,'/nologo','/target:winexe','/optimize+','/platform:x64','/reference:System.Drawing.dll','/reference:System.Windows.Forms.dll','/win32icon:windows\\NexCRM.ico','/out:'+str(exe),'windows\\Launcher.cs'],cwd=src,check=True)

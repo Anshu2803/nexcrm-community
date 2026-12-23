@@ -42,7 +42,7 @@ If a colleague changed the same record while you were offline, discarding your f
 
 Under **Actions**, select **Verify and release NexCRM 1.4**. A manual run builds the app from the lockfile, checks the browser workflows and Windows launcher, then opens the same ZIP on macOS and Linux. Both Unix runners start a fresh workspace, check the setup page and run the test suite. Keep the publish box off for a rehearsal. Only the original repository on main can publish this pilot with that option enabled. Check the ZIP against the attached SHA256SUMS.txt before distributing it.
 
-To repeat the browser tests locally, run `npm run verify` and then `npm run test:browser`. The tests use installed Chrome by default. Set `NEX_BROWSER=msedge` to use Edge. Two isolated browser profiles share a temporary company, reload offline and review a conflict after reconnecting. A separate test runs the standalone demo, including the guided tour, keyboard shortcuts, reduced motion and reset.
+To repeat the browser tests locally, run `npm run verify` and then `npm run test:browser`. The tests use installed Chrome by default. Set `NEX_BROWSER=msedge` to use Edge. Tests use temporary workspaces, fictional records and simulated AI, OAuth and MCP services. They cover offline conflicts, lead chat, the standalone demo and the download page. To build just the demo, run `npm run demo`.
 
 ## Publish the public website
 
@@ -108,10 +108,8 @@ The built-in MIT-licensed Naive Bayes text classifier runs automatically on Engl
 
 For additional summaries, install [Ollama](https://ollama.com/) on the company server and run `ollama pull qwen2.5:1.5b`. Make sure Ollama is running on its default loopback port 11434. Open **AI insights**. Use **Reconnect** after the model download. The model is distributed separately under its [own license](https://ollama.com/library/qwen2.5:1.5b). Automatic briefings send the local model only counts for the signed-in user's view. It requests briefings when these counts change, while the workspace is open. It never grants the model tools, permissions to modify data or access to send email. Disable summaries under **Automation** if desired. An unavailable model leaves offline classification and rule-based checks working.
 
-## Develop and test
+## Pilot limitations
 
-The source archive includes the built application in `dist` and the standalone demo. With Node 24, run `npm ci`, `npm run build`, `npm test`, `npm run test:views` and `npm run demo`. The database tests use temporary folders and fictional employees. Run `npm run test:browser` after `npm run verify` with Chrome installed. The agent tests use simulated model, OAuth and MCP services. The showcase build only uses synthetic records. Never place a database, log, setup code or invitation in an archive or public repository.
-
-The included [Zoho workflow analysis](ZOHO-WORKFLOWS.md) maps the modules and limitations. The software is intended for small teams on a trusted company network. It loads the permitted workspace into memory, uses SQLite and has no independent penetration test, load certification, enterprise SSO or high-availability service. Validate the access policy, backups, network controls and recovery process with a pilot before using sensitive records.
+The software is intended for small teams on a trusted company network. It loads the permitted workspace into memory, uses SQLite and has no independent penetration test, load certification, enterprise SSO or high-availability service. Validate the access policy, backups, network controls and recovery process with a pilot before using sensitive records.
 
 The MIT license applies to this Community edition. Third-party components retain their own notices. No Zoho, SAP or Qwen model files are bundled.

@@ -16,6 +16,7 @@ data/
 *.nexbackup
 
 site-dist/
+/delivery/
 .vercel/
 .DS_Store
 *.log

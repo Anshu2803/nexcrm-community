@@ -1,8 +1,7 @@
 import {useState} from 'react'
 import {Link} from 'react-router-dom'
 import {TrendingUp,ArrowUpRight,CalendarDays,ChevronLeft,ChevronRight} from 'lucide-react'
-import {localDay} from '../lib/records'
-import {money,weighted,dayLabel} from '../lib/workspace'
+import {money,weighted,dayLabel,localDay} from '../lib/workspace'
 
 const monthName=d=>d.toLocaleDateString('en-GB',{month:'short',year:'2-digit'})
 export function Outlook({m}){

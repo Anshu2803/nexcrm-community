@@ -18,7 +18,7 @@ console.log(committed.length,'committed paths,',working.length,'working tree cha
 const groups=[
   ['Identity, agent and external data',/^(agent\/|lib\/agent\.js|ui\/Agent\.jsx|server\.mjs|team\.mjs|ollama\.mjs)/],
   ['Persistence, backup and offline access',/^(storage|protection|recovery|backup|lib\/offline|public\/sw|ui\/Sync)\./],
-  ['Distribution and public site',/^(\.github\/|windows\/|public\/|package|Docker|compose|build-|download|tree|preview-site|verify-site|vercel|vite|launch|start|make-demo|\.dockerignore)/],
+  ['Distribution and public site',/^(\.github\/|windows\/|public\/|package|Docker|compose|build-|download|tree|preview-site|verify-site|vercel|vite|launch|start|\.dockerignore)/],
   ['Regression tests and documentation',/^(tests\/|security-review\.mjs)|\.(md|txt|pdf)$/i],
   ['Application and other changes',/.*/]
 ]

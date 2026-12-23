@@ -13,11 +13,10 @@
     "test:browser": "node --test tests/browser.mjs",
     "security:review": "node security-review.mjs && npm run verify && npm audit --audit-level=high",
     "build": "vite build && node build-mcp.mjs",
-    "preview:build": "vite build --mode showcase",
-    "demo": "npm run preview:build && node make-demo.mjs",
+    "demo": "node build-site.mjs --demo-only",
     "test:views": "vite build --ssr tests/render.mjs --mode showcase --outDir render && node render/render.js",
     "backup": "node backup.mjs",
-    "build:site": "npm run demo && node build-site.mjs",
+    "build:site": "node build-site.mjs",
     "preview:site": "node preview-site.mjs",
     "verify": "npm run build && npm test && npm run test:views && npm run build:site && node verify-site.mjs"
   },
