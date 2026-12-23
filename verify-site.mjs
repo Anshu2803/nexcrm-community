@@ -4,7 +4,14 @@ const read=name=>readFileSync('site-dist/'+name,'utf8')
 assert.deepEqual(readdirSync('site-dist').sort(),['NexCRM-Guide.pdf','demo.html','icon.png','index.html','tree.js'])
 assert.ok(read('index.html').includes('src="tree.js"')&&read('tree.js').includes('prefers-reduced-motion'))
 const home=read('index.html'),demo=read('demo.html')
-for (const part of ['demo.html','NexCRM-Guide.pdf','Anshu2803/nexcrm-community/releases'])assert.ok(home.includes(part))
+const releases='https://github.com/Anshu2803/nexcrm-community/releases'
+// The live site keeps the last published pilot while the next one is in development.
+const version=home.match(/Community edition · (\d+\.\d+\.\d+) pilot/)?.[1]
+assert.ok(version,'Show the published pilot version next to the download')
+const archive=releases+'/download/v'+version+'/NexCRM-'+version+'.zip'
+const downloads=[...home.matchAll(/data-package href="([^"]+)"/g)].map(m=>m[1])
+assert.deepEqual(downloads,[archive,archive,archive])
+for (const part of ['demo.html','NexCRM-Guide.pdf',releases+'/tag/v'+version+'"'])assert.ok(home.includes(part))
 assert.ok(demo.includes('Summit Works')&&demo.includes('Take a guided tour'))
 assert.ok(demo.includes('Web lead finder')&&home.includes('demo.html#/agent?id=sample'))
 for(const [,href] of home.matchAll(/href="([^"]+)"/g)){

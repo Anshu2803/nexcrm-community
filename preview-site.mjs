@@ -14,7 +14,7 @@ export function createPreview(dir=join(root,'site-dist'),packageDir=root){
   let html=readFileSync(join(dir,'index.html'),'utf8')
   const zip=join(packageDir,archive)
   const download=existsSync(zip)
-  if(download)html=html.replaceAll('href="https://github.com/Anshu2803/nexcrm-community/releases"','download href="'+archive+'"')
+  if(download)html=html.replaceAll(/data-package href="[^"]+"/g,'download href="'+archive+'"')
   const {headers}=JSON.parse(readFileSync(join(root,'vercel.json'),'utf8'))
   const server=createServer((req,res)=>{
     const path=req.url.split('?')[0]

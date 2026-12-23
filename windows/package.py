@@ -3,7 +3,7 @@ from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 from shutil import copyfile
 from subprocess import run
-import sys, os, json
+import sys, os, json, re
 src=Path(__file__).resolve().parents[1]
 dest=Path(sys.argv[1]).resolve()
 runtime=Path(sys.argv[2]).resolve()
@@ -68,5 +68,6 @@ for f in ('demo.html','NexCRM-Guide.pdf','tree.js'):
     copyfile(src/f,dest/f)
 copyfile(src/'public/app-192.png',dest/'icon.png')
 page=(src/'download.html').read_text(encoding='utf-8')
-page=page.replace('href="https://github.com/Anshu2803/nexcrm-community/releases"',f'download href="{archive.name}"')
+page,count=re.subn(r'data-package href="[^"]+"',f'download href="{archive.name}"',page)
+assert count==3, 'Expected a main download link and both installation links'
 (dest/'index.html').write_text(page,encoding='utf-8')

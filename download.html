@@ -128,11 +128,11 @@ footer{border-top:1px solid var(--line);padding:24px 0 36px;color:#a1bcbd;font-s
 <main>
 <section class="hero">
   <div class="copy">
-    <div class="kicker">Open source · Community edition</div>
+    <div class="kicker">Community edition · 1.4.1 pilot</div>
     <h1>Your CRM.<br><i>Your terms.</i></h1>
-    <p>Manage leads, deals and follow-ups from your desktop. Work offline and sync with your team when you’re back online.</p>
+    <p>Find leads on the web, compare prospects in chat and manage deals from your desktop. Work offline and sync when you reconnect.</p>
     <div class="actions">
-      <a class="btn primary" href="https://github.com/Anshu2803/nexcrm-community/releases"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Download app</a>
+      <a class="btn primary" data-package href="https://github.com/Anshu2803/nexcrm-community/releases/download/v1.4.1/NexCRM-1.4.1.zip"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Download ZIP</a>
       <a class="btn" href="demo.html">Try the demo<svg aria-hidden="true"><use href="#arrow"/></svg></a>
     </div>
     <div class="platforms">
@@ -159,12 +159,12 @@ footer{border-top:1px solid var(--line);padding:24px 0 36px;color:#a1bcbd;font-s
 <section class="setup" id="setup"><div class="kicker">Installation</div><h2>Get started with NexCRM</h2>
 <div class="choices" role="group" aria-label="Installation options"><button type="button" aria-pressed="true">Windows</button><button type="button" aria-pressed="false">Mac or Linux</button><button type="button" aria-pressed="false">Join a team</button></div>
 <div class="steps" aria-live="polite">
-<article><div class="kicker">01</div><h3>Extract the full ZIP</h3><p>Get the <a href="https://github.com/Anshu2803/nexcrm-community/releases">Windows x64 release</a>. Keep the app and runtime folders beside the launcher.</p></article>
+<article><div class="kicker">01</div><h3>Extract the full ZIP</h3><p>Get the <a data-package href="https://github.com/Anshu2803/nexcrm-community/releases/download/v1.4.1/NexCRM-1.4.1.zip">Windows x64 release</a>. Keep the app and runtime folders beside the launcher.</p></article>
 <article><div class="kicker">02</div><h3>Open Nex CRM.exe</h3><p>The Windows runtime is included. The pilot launcher is unsigned. Use an approved copy and follow your company’s security policy.</p></article>
 <article><div class="kicker">03</div><h3>Create your workspace</h3><p>Choose a company name, currency and administrator password. Follow the <a href="NexCRM-Guide.pdf">user guide</a> to add your first customer.</p></article>
 </div>
 <div class="steps" hidden>
-<article><div class="kicker">01</div><h3>Get the local package</h3><p>Install <a href="https://nodejs.org/">Node.js 24.14 or later</a> and extract the <a href="https://github.com/Anshu2803/nexcrm-community/releases">release archive</a>.</p></article>
+<article><div class="kicker">01</div><h3>Get the local package</h3><p>Install <a href="https://nodejs.org/">Node.js 24.14 or later</a> and extract the <a data-package href="https://github.com/Anshu2803/nexcrm-community/releases/download/v1.4.1/NexCRM-1.4.1.zip">release archive</a>.</p></article>
 <article><div class="kicker">02</div><h3>Start the local server</h3><p>In Terminal, open the extracted folder. Run <code>sh Start-Mac.command</code> on macOS or <code>sh start-linux.sh</code> on Linux.</p></article>
 <article><div class="kicker">03</div><h3>Install from Chrome</h3><p>Open the private setup address printed in Terminal. Create your account and choose Install app. Keep Terminal open while serving the CRM.</p></article>
 </div>
@@ -174,7 +174,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 36px;color:#a1bcbd;font-s
 <article><div class="kicker">03</div><h3>Enable offline work</h3><p>Open Sync &amp; backup and save an encrypted copy. Reconnect within 72 hours and wait until no edits are pending.</p></article>
 </div></section>
 </main>
-<footer><span>NexCRM Community · MIT license</span><a href="NexCRM-Guide.pdf">User guide ↗</a><span>Demo data resets on refresh.</span></footer>
+<footer><span>NexCRM Community · MIT license</span><a href="NexCRM-Guide.pdf">User guide ↗</a><a href="https://github.com/Anshu2803/nexcrm-community/releases/tag/v1.4.1">Release notes &amp; checksum ↗</a><span>Demo data resets on refresh.</span></footer>
 
 <script>
 const options=document.querySelectorAll('.choices button')

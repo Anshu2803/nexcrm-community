@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {once} from 'node:events'
 import {randomBytes} from 'node:crypto'
-import {mkdtempSync,rmSync} from 'node:fs'
+import {existsSync,mkdtempSync,readFileSync,rmSync} from 'node:fs'
 import {createServer} from 'node:net'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
@@ -289,6 +289,15 @@ test('download site scatters and reforms on touch, respects reduced motion and s
   page.on('request',req=>{if(new URL(req.url()).origin!==origin)errors.push(req.url())})
   page.setDefaultTimeout(12000)
   await page.goto(origin+'/index.html')
+  const version=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8')).version
+  const zip='NexCRM-'+version+'.zip'
+  const link=await page.getByRole('link',{name:'Download ZIP'}).getAttribute('href')
+  if(existsSync(new URL('../'+zip,import.meta.url))){
+    assert.equal(link,zip)
+    const response=await fetch(origin+'/'+zip,{method:'HEAD'})
+    assert.equal(response.status,200)
+    assert.equal(response.headers.get('content-disposition'),'attachment; filename="'+zip+'"')
+  }else assert.match(link,/^https:\/\/github\.com\/Anshu2803\/nexcrm-community\/releases\/download\/v[\d.]+\/NexCRM-[\d.]+\.zip$/)
   const tree=page.locator('.tree')
   await button(page,'Pause rotation').tap()
   await button(page,'Resume rotation').waitFor()

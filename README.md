@@ -4,7 +4,7 @@ Open-source CRM for small teams. Manage accounts, leads, deals, activities, serv
 
 **Version 1.4.1 · Pilot · MIT license**
 
-[Get the desktop package](https://github.com/Anshu2803/nexcrm-community/releases) · [Read the user guide](NexCRM-Guide.pdf) · [CRM agent setup](AGENT-GUIDE.md) · [License](LICENSE)
+[Download the 1.4.1 pilot ZIP](https://github.com/Anshu2803/nexcrm-community/releases/download/v1.4.1/NexCRM-1.4.1.zip) · [Release notes and checksum](https://github.com/Anshu2803/nexcrm-community/releases/tag/v1.4.1) · [Read the user guide](NexCRM-Guide.pdf) · [CRM agent setup](AGENT-GUIDE.md) · [License](LICENSE)
 
 ## Start here
 
@@ -17,7 +17,7 @@ Open-source CRM for small teams. Manage accounts, leads, deals, activities, serv
 
 See the [threat model](THREAT_MODEL.md) and [security review](SECURITY-REVIEW.md) for the access boundaries, pilot risks and the repeatable `npm run security:review` check.
 
-To preview the public website, run `npm run build:site` and `npm run preview:site`. Open http://127.0.0.1:4315/. The separate preview server only serves the public pages and the matching local pilot ZIP when present. The GitHub release page is the fallback for public builds.
+To preview the public website, run `npm run build:site` and `npm run preview:site`. Open http://127.0.0.1:4315/. The separate preview server only serves the public pages and the matching local pilot ZIP when present. Public builds link to the published pilot ZIP. Update the three download links and the release notes link in download.html after verifying a new GitHub release.
 
 Use Node.js 24.14 or newer and npm. From the repository root run the following commands.
 
